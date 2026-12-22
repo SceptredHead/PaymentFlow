@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { getReport } from "../services/api";
 import { getReportCsvUrl } from "../services/api";
+import LoadingSpinner from "./LoadingSpinner";
 import { getErrorMessage } from "../utils/errorMessages";
 import { downloadFile } from "../utils/downloadBlob";
 import {
@@ -367,14 +368,7 @@ export default function ReportDownload() {
               >
                 {csvLoading ? (
                   <>
-                    <div style={{
-                      width: "14px",
-                      height: "14px",
-                      border: "2px solid var(--text-muted)",
-                      borderTop: "2px solid var(--text-default)",
-                      borderRadius: "50%",
-                      animation: "spin 0.8s linear infinite",
-                    }} />
+                    <LoadingSpinner size={14} label="Downloading…" />
                     <span>{t("reports.downloading")}</span>
                   </>
                 ) : (
@@ -459,12 +453,6 @@ export default function ReportDownload() {
               </div>
             </div>
           )}
-
-          <style>{`
-            @keyframes spin {
-              to { transform: rotate(360deg); }
-            }
-          `}</style>
 
           {/* Summary stats */}
           <div className="stat-grid" style={{ marginBottom: "1.5rem" }}>
