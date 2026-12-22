@@ -17,6 +17,7 @@ import {
   transformClassComparison,
   formatChartCsv,
 } from "../utils/chartTransforms";
+import ChartAccessibleSummary from "../components/ChartAccessibleSummary";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api";
 
@@ -436,7 +437,7 @@ export default function AnalyticsPage() {
               </div>
             </div>
 
-            <div className="legend" style={{ marginBottom: "0.5rem" }}>
+            <div className="legend" aria-live="polite" style={{ marginBottom: "0.5rem" }}>
               <div className="legend-item">
                 <span className="legend-dot" style={{ background: "#4f46e5" }} />
                 <span>Volume (XLM)</span>
@@ -447,6 +448,12 @@ export default function AnalyticsPage() {
               </div>
             </div>
 
+            <ChartAccessibleSummary
+              title="Payment Volume Over Time"
+              summary={volumeData.isEmpty ? "No payment volume data in selected range." : `${volumeData.items.length} data points shown. Highest volume: ${volumeData.maxAmount.toFixed(0)} XLM.`}
+              columns={volumeData.isEmpty ? [] : ["Date", "XLM Volume", "Fiat Equivalent"]}
+              rows={volumeData.isEmpty ? [] : volumeData.items.map(pt => [pt.date, `${pt.xlm} XLM`, `$${pt.fiat}`])}
+            >
             {volumeData.isEmpty ? (
               <div className="empty-chart-state">
                 <IconTrendingUp size={28} />
@@ -557,6 +564,7 @@ export default function AnalyticsPage() {
                 )}
               </div>
             )}
+            </ChartAccessibleSummary>
           </div>
 
           {/* 2. Donut/Pie Chart: Revenue Split by Fee Category */}
@@ -568,6 +576,12 @@ export default function AnalyticsPage() {
               </h2>
             </div>
 
+            <ChartAccessibleSummary
+              title="Revenue by Fee Category"
+              summary={categoryData.isEmpty ? "No fee category data available." : `Total: ${categoryData.totalAmount.toLocaleString()} XLM across ${categoryData.items.length} categories.`}
+              columns={categoryData.isEmpty ? [] : ["Category", "Amount (XLM)", "Share (%)"]}
+              rows={categoryData.isEmpty ? [] : categoryData.items.map(s => [s.category, `${s.amount.toLocaleString()} XLM`, `${s.percent}%`])}
+            >
             {categoryData.isEmpty ? (
               <div className="empty-chart-state">
                 <IconPieChart size={28} />
@@ -606,7 +620,7 @@ export default function AnalyticsPage() {
                   </text>
                 </svg>
 
-                <div className="legend" style={{ marginTop: "0.75rem", flexDirection: "column", gap: "0.4rem" }}>
+                <div className="legend" aria-live="polite" style={{ marginTop: "0.75rem", flexDirection: "column", gap: "0.4rem" }}>
                   {categoryData.items.map((cat, idx) => (
                     <div key={idx} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.8125rem" }}>
                       <div className="legend-item">
@@ -621,6 +635,7 @@ export default function AnalyticsPage() {
                 </div>
               </div>
             )}
+            </ChartAccessibleSummary>
           </div>
         </div>
 
@@ -631,7 +646,7 @@ export default function AnalyticsPage() {
               <IconBarChart2 size={18} />
               Collected vs Outstanding by Grade / Class
             </h2>
-            <div className="legend">
+            <div className="legend" aria-live="polite">
               <div className="legend-item">
                 <span className="legend-dot" style={{ background: "#10b981" }} />
                 <span>Collected (Paid)</span>
@@ -643,6 +658,12 @@ export default function AnalyticsPage() {
             </div>
           </div>
 
+          <ChartAccessibleSummary
+            title="Collected vs Outstanding by Grade"
+            summary={classData.isEmpty ? "No class breakdown data available." : `${classData.items.length} classes shown. Highest value: ${classData.maxVal.toFixed(0)} XLM.`}
+            columns={classData.isEmpty ? [] : ["Class", "Collected (XLM)", "Outstanding (XLM)"]}
+            rows={classData.isEmpty ? [] : classData.items.map(c => [c.className, `${c.collected}`, `${c.outstanding}`])}
+          >
           {classData.isEmpty ? (
             <div className="empty-chart-state">
               <IconBarChart2 size={28} />
@@ -716,6 +737,7 @@ export default function AnalyticsPage() {
               </svg>
             </div>
           )}
+          </ChartAccessibleSummary>
         </div>
       </div>
     </RequireAdmin>
